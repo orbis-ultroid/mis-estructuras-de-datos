@@ -1,0 +1,124 @@
+name: Autograding Tests
+"on":
+  push:
+  repository_dispatch:
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Instalación de dependencias
+        id: setup
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Ejercicio 1 - Vector Fijo
+        id: vectorfijo
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ejercicio 1 - Vector Fijo
+          setup-command: ""
+          command: ./vendor/bin/phpunit tests/VectorFijoTest.php --testdox
+          timeout: 10
+          max-score: 30
+
+      - name: Ejercicio 2 - Vector Dinámico
+        id: vectordinamico
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ejercicio 2 - Vector Dinámico
+          setup-command: ""
+          command: ./vendor/bin/phpunit tests/VectorDinamicoTest.php --testdox
+          timeout: 10
+          max-score: 40
+
+      - name: Ejercicio 3 - Lista Enlazada
+        id: listaenlazada
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ejercicio 3 - Lista Enlazada
+          setup-command: ""
+          command: ./vendor/bin/phpunit tests/ListaEnlazadaTest.php --testdox
+          timeout: 10
+          max-score: 40
+
+      - name: Ejercicio 4 - Cola (Queue)
+        id: cola
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ejercicio 4 - Cola (Queue)
+          setup-command: ""
+          command: ./vendor/bin/phpunit tests/ColaTest.php --testdox
+          timeout: 10
+          max-score: 40
+
+      - name: Ejercicio 5 - Estructuras SPL
+        id: spl
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ejercicio 5 - Estructuras SPL
+          setup-command: ""
+          command: ./vendor/bin/phpunit tests/SplDataStructuresTest.php --testdox
+          timeout: 10
+          max-score: 50
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          VECTORFIJO_RESULTS: "${{steps.vectorfijo.outputs.result}}"
+          VECTORDINAMICO_RESULTS: "${{steps.vectordinamico.outputs.result}}"
+          LISTAENLAZADA_RESULTS: "${{steps.listaenlazada.outputs.result}}"
+          COLA_RESULTS: "${{steps.cola.outputs.result}}"
+          SPL_RESULTS: "${{steps.spl.outputs.result}}"
+        with:
+          runners: vectorfijo,vectordinamico,listaenlazada,cola,spl
+
+      - name: Send Results to Google Sheets
+        if: always()
+        run: |
+          STUDENT_NAME="${{ github.actor }}"
+          REPO_NAME="${{ github.repository }}"
+          COMMIT_SHA="${{ github.sha }}"
+          COMMIT_MESSAGE="${{ github.event.head_commit.message }}"
+          TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+
+          # Calcular puntuación total
+          VECTORFIJO_SCORE="${{ steps.vectorfijo.outputs.points }}"
+          VECTORDINAMICO_SCORE="${{ steps.vectordinamico.outputs.points }}"
+          LISTAENLAZADA_SCORE="${{ steps.listaenlazada.outputs.points }}"
+          COLA_SCORE="${{ steps.cola.outputs.points }}"
+          SPL_SCORE="${{ steps.spl.outputs.points }}"
+
+          TOTAL_SCORE=$((VECTORFIJO_SCORE + VECTORDINAMICO_SCORE + LISTAENLAZADA_SCORE + COLA_SCORE + SPL_SCORE))
+          MAX_SCORE=200
+
+          JSON_DATA=$(cat <<EOF
+          {
+            "student_name": "$STUDENT_NAME",
+            "repository": "$REPO_NAME",
+            "commit_sha": "$COMMIT_SHA",
+            "commit_message": "$COMMIT_MESSAGE",
+            "timestamp": "$TIMESTAMP",
+            "score": "$TOTAL_SCORE",
+            "max_score": "$MAX_SCORE",
+            "vector_fijo": "$VECTORFIJO_SCORE",
+            "vector_dinamico": "$VECTORDINAMICO_SCORE",
+            "lista_enlazada": "$LISTAENLAZADA_SCORE",
+            "cola": "$COLA_SCORE",
+            "spl": "$SPL_SCORE"
+          }
+          EOF
+          )
+
+          curl -X POST \
+            -H "Content-Type: application/json" \
+            -d "$JSON_DATA" \
+            "${{ secrets.GOOGLE_SHEETS_WEBHOOK_URL }}" \
+            --max-time 30 \
+            --retry 2 \
+            --retry-delay 5 \
+            || echo "⚠️  Warning: Failed to send results to Google Sheets, but continuing..."

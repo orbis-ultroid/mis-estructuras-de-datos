@@ -1,0 +1,120 @@
+<?php
+
+namespace Exercises;
+
+use OutOfRangeException;
+
+
+class NodoCola {
+    public int $dato;
+    public ?NodoCola $siguiente;
+
+    public function __construct(int $val) {
+        // Implementar constructor
+        $this->dato = $val;
+        $this->siguiente = null;
+    }
+}
+
+
+class Cola {
+    private ?NodoCola $frente;
+    private ?NodoCola $final;
+    private int $longitud;
+
+    public function __construct() {
+        // Inicialización
+        $this->frente = null;
+        $this->final = null;
+        $this->longitud = 0;
+    }
+
+    public function __destruct() {
+        // Liberar memoria
+        $this->frente = null;
+        $this->final = null;
+    }
+
+    
+    public function encolar(int $valor): void {
+        $nuevoNodo = new NodoCola($valor);
+
+        if ($this->final === null) {
+            // Cola vacía - ambos punteros al nuevo nodo
+            $this->frente = $this->final = $nuevoNodo;
+        } else {
+            //  Cola no vacía - enlazar y mover $final
+            $this->final->siguiente = $nuevoNodo;
+            $this->final = $nuevoNodo;
+        }
+        $this->longitud++;
+    }
+
+    
+    public function desencolar(): int {
+        // 1. Verificar si la cola está vacía
+        if ($this->frente === null) {
+            throw new OutOfRangeException("Cola vacía");
+        }
+
+        // Guardar el valor del frente
+        $valor = $this->frente->dato;
+
+        // Mover $frente al siguiente nodo
+        $this->frente = $this->frente->siguiente;
+
+        // Caso especial: Si el frente queda en null, actualizar $final
+        if ($this->frente === null) {
+            $this->final = null;
+        }
+
+        // Decrementar longitud y retornar
+        $this->longitud--;
+        return $valor;
+    }
+
+    
+
+    public function getLongitud(): int {
+        return $this->longitud;
+    }
+
+    public function estaVacia(): bool {
+        return $this->frente === null;
+    }
+
+    public function frente(): int {
+        if ($this->estaVacia()) {
+            throw new OutOfRangeException("Cola vacía");
+        }
+        return $this->frente->dato;
+    }
+
+    public function mostrar(): void {
+        echo "Cola: [";
+        $actual = $this->frente;
+        while ($actual !== null) {
+            echo $actual->dato . " ";
+            $actual = $actual->siguiente;
+        }
+        echo "]\n";
+    }
+    public function contiene(int $valor): bool {
+        $actual = $this->frente;
+        while ($actual !== null) {
+            if ($actual->dato === $valor) {
+                return true;
+            }
+            $actual = $actual->siguiente;
+        }
+        return false;
+    }
+
+    //Vacía completamente la cola
+     
+    public function limpiar(): void {
+        $this->frente = null;
+        $this->final = null;
+        $this->longitud = 0;
+    }
+}

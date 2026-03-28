@@ -1,0 +1,55 @@
+<?php
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use Exercises\ListaEnlazada;
+
+echo "=== Prueba: Lista Enlazada ===\n\n";
+
+// Crear lista vacía
+$lista = new ListaEnlazada();
+echo "Lista creada (vacía)\n";
+echo "Longitud: " . $lista->getLongitud() . "\n\n";
+
+// Agregar elementos al inicio
+echo "1. Agregando elementos al inicio (30, 20, 10)...\n";
+$lista->agregarInicio(30);
+$lista->agregarInicio(20);
+$lista->agregarInicio(10);
+$lista->mostrar();
+echo "Longitud: " . $lista->getLongitud() . "\n\n";
+
+// Agregar más al inicio
+echo "2. Agregando 5 al inicio...\n";
+$lista->agregarInicio(5);
+$lista->mostrar();
+echo "Longitud: " . $lista->getLongitud() . "\n\n";
+
+// Eliminar el primero
+echo "3. Eliminando el primer elemento...\n";
+$lista->eliminarPrimero();
+$lista->mostrar();
+echo "Longitud: " . $lista->getLongitud() . "\n\n";
+
+// Eliminar varios
+echo "4. Eliminando dos elementos más...\n";
+$lista->eliminarPrimero();
+$lista->eliminarPrimero();
+$lista->mostrar();
+echo "Longitud: " . $lista->getLongitud() . "\n\n";
+
+// Probar con lista vacía
+echo "5. Vaciando la lista completamente...\n";
+$lista->eliminarPrimero();
+$lista->eliminarPrimero(); // No debe causar error
+$lista->mostrar();
+echo "Longitud: " . $lista->getLongitud() . "\n\n";
+
+// Agregar de nuevo
+echo "6. Agregando elementos después de vaciar...\n";
+$lista->agregarInicio(100);
+$lista->agregarInicio(200);
+$lista->mostrar();
+echo "Longitud: " . $lista->getLongitud() . "\n";
+
+echo "\n✅ Prueba completada\n";

@@ -1,0 +1,78 @@
+<?php
+
+namespace Exercises;
+
+use OutOfRangeException;
+
+class VectorDinamico {
+    private array $datos;
+    private int $longitud;
+    private int $capacidad;
+
+    //Implementar el constructor
+    public function __construct() {
+        $this->longitud = 0;
+        $this->capacidad = 2; // Capacidad inicial pequeña para probar redimensionamiento rápido
+        $this->datos = array_fill(0, $this->capacidad, null);
+    }
+
+    //Implementar el método privado redimensionar()
+    //Este método duplica el espacio disponible cuando el vector se llena.
+     
+    private function redimensionar(): void {
+        // calcular la nueva capacidad (el doble)
+        $nuevaCapacidad = $this->capacidad * 2;
+        
+        // para crear el nuevo contenedor más grande
+        $nuevosDatos = array_fill(0, $nuevaCapacidad, null);
+        
+        // para copiar los elementos del array viejo al nuevo
+        for ($i = 0; $i < $this->longitud; $i++) {
+            $nuevosDatos[$i] = $this->datos[$i];
+        }
+        
+        // actualizar las propiedades de la clase
+        $this->datos = $nuevosDatos;
+        $this->capacidad = $nuevaCapacidad;
+    }
+
+    // Implementar el método agregar()
+     
+    public function agregar(int $valor): void {
+        // Si ya no hay espacio, duplicamos la capacidad antes de agregar
+        if ($this->longitud >= $this->capacidad) {
+            $this->redimensionar();
+        }
+
+        $this->datos[$this->longitud] = $valor;
+        $this->longitud++;
+    }
+
+    //Implementar el método obtener()
+     
+    public function obtener(int $indice): int {
+        if ($indice < 0 || $indice >= $this->longitud) {
+            throw new OutOfRangeException("Índice fuera de rango");
+        }
+
+        return $this->datos[$indice];
+    }
+
+    //Métodos auxiliares
+     
+    public function getLongitud(): int {
+        return $this->longitud;
+    }
+
+    public function getCapacidad(): int {
+        return $this->capacidad;
+    }
+
+    public function mostrar(): void {
+        echo "Vector Dinamico: [";
+        for ($i = 0; $i < $this->longitud; $i++) {
+            echo $this->datos[$i] . " ";
+        }
+        echo "]\n";
+    }
+}

@@ -1,0 +1,121 @@
+<?php
+
+namespace Exercises;
+
+//Clase Nodo - Representa un elemento de la lista
+ 
+class Nodo {
+    public int $dato;
+    public ?Nodo $siguiente;
+
+    public function __construct(int $val) {
+        // asignar el valor e inicializar el puntero al siguiente
+        $this->dato = $val;
+        $this->siguiente = null;
+    }
+}
+
+//Clase ListaEnlazada - Gestiona una lista de nodos enlazados
+ 
+class ListaEnlazada {
+    private ?Nodo $cabeza;
+    private int $longitud;
+
+    public function __construct() {
+        // inicializar lista vacía
+        $this->cabeza = null;
+        $this->longitud = 0;
+    }
+
+    public function __destruct() {
+        // Liberar la referencia inicial ayuda al recolector de basura de PHP
+        $this->cabeza = null;
+    }
+
+    //Implementar agregarInicio()
+     //Tiempo de ejecución: O(1) - Muy rápido, no importa el tamaño de la lista.
+     
+    public function agregarInicio(int $valor): void {
+        $nuevoNodo = new Nodo($valor);
+        
+        // El nuevo nodo debe "apuntar" a lo que antes era la cabeza
+        $nuevoNodo->siguiente = $this->cabeza;
+        
+        // Ahora la cabeza de la lista es nuestro nuevo nodo
+        $this->cabeza = $nuevoNodo;
+        $this->longitud++;
+    }
+
+    // Implementar eliminarPrimero()
+    //Tiempo de ejecución: O(1)
+     
+    public function eliminarPrimero(): void {
+        if ($this->cabeza === null) {
+            throw new \OutOfRangeException("Lista vacía"); 
+        }
+
+        $this->cabeza = $this->cabeza->siguiente;
+        $this->longitud--;
+    }
+
+    // Métodos auxiliares
+     
+    public function getLongitud(): int {
+        return $this->longitud;
+    }
+
+    public function mostrar(): void {
+        echo "Lista: [";
+        $actual = $this->cabeza;
+        
+        // para recorrer la lista mientras el nodo actual no sea null
+        while ($actual !== null) {
+            echo $actual->dato . " ";
+            // "Saltamos" al siguiente eslabón de la cadena
+            $actual = $actual->siguiente;
+        }
+        echo "]\n";
+    }
+
+    //Implementar agregarFinal() (Desafío)
+     //Tiempo de ejecución: O(n) - 
+     
+    public function agregarFinal(int $valor): void {
+        $nuevoNodo = new Nodo($valor);
+
+        // si la lista está vacía, el final es el inicio
+        if ($this->cabeza === null) {
+            $this->cabeza = $nuevoNodo;
+        } else {
+            // Recorrer hasta encontrar el último nodo 
+            $actual = $this->cabeza;
+            while ($actual->siguiente !== null) {
+                $actual = $actual->siguiente;
+            }
+            // Conectar el último con el nuevo
+            $actual->siguiente = $nuevoNodo;
+        }
+        $this->longitud++;
+    }
+    public function buscar(int $valor): bool {
+        $actual = $this->cabeza;
+        while ($actual !== null) {
+            if ($actual->dato === $valor) {
+                return true;
+            }
+            $actual = $actual->siguiente;
+        }
+        return false;
+    }
+
+    
+    public function limpiar(): void {
+        $this->cabeza = null;
+        $this->longitud = 0;
+    }
+
+    
+    public function estaVacia(): bool {
+        return $this->cabeza === null;
+    }
+}

@@ -1,0 +1,58 @@
+<?php
+
+namespace Exercises;
+
+use OutOfRangeException;
+
+class VectorFijo {
+    private array $datos;      //array para almacenar los elemtnos
+    private int $capacidad;    //capacidad maxima del vector
+    private int $longitud;     //capacidad actual de los elementos
+
+     //Paso 2: Implementar el Constructor
+     
+    public function __construct(int $cap) {
+        $this->capacidad = $cap;
+        $this->longitud = 0;
+        // array con valores null para reservar el espacio
+        $this->datos = array_fill(0, $cap, null);
+    }
+
+    //implementar el metodo agregar 
+
+    public function agregar(int $valor): void {
+        if ($this->longitud >= $this->capacidad) {
+            echo "Error: Vector lleno.\n";
+            return;
+        }
+
+        // Agregamos el valor en la posición actual de la longitud
+        $this->datos[$this->longitud] = $valor;
+        // Incrementamos la longitud para la siguiente inserción
+        $this->longitud++;
+    }
+
+    //implementar el metodo obtener
+    public function obtener(int $indice): int {
+        // Validamos que el índice esté dentro del rango de elementos agregados
+        if ($indice < 0 || $indice >= $this->longitud) {
+            throw new OutOfRangeException("Índice fuera de rango");
+        }
+
+        return $this->datos[$indice];
+    }
+
+    //Implementar metodos auxiliares
+    public function getLongitud(): int {
+        return $this->longitud;
+    }
+
+    public function mostrar(): void {
+        echo "Vector Fijo: [";
+        // Recorremos solo hasta la longitud actual 
+        for ($i = 0; $i < $this->longitud; $i++) {
+            echo $this->datos[$i] . " ";
+        }
+        echo "]\n";
+    }
+}
